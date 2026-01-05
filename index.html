@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuộc Chinh Phạt Tri Thức: Nguyên Phân & Giảm Phân</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Epic & VN Support) & Montserrat (Modern) -->
+    <!-- Changed Cinzel to Playfair Display to fix Vietnamese diacritics issues -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- MathJax -->
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      chtml: {
+        displayAlign: 'left'
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        /* --- CORE THEME SETUP --- */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #020617; /* Slate 950 */
+            color: #e2e8f0; /* Slate 200 */
+            overflow-x: hidden;
+        }
+
+        /* Updated Font Family to Playfair Display */
+        h1, h2, h3, .epic-font {
+            font-family: 'Playfair Display', serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* --- BACKGROUND EFFECTS (Embers) --- */
+        .embers-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .ember {
+            position: absolute;
+            bottom: -10px;
+            width: 4px;
+            height: 4px;
+            background: #ef4444; /* Red-500 */
+            box-shadow: 0 0 10px #f59e0b; /* Amber glow */
+            border-radius: 50%;
+            opacity: 0;
+            animation: rise 5s infinite linear;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+        }
+
+        /* --- GLASSMORPHISM & GOLD BORDERS --- */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6); /* Slate 900 / 60% */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(234, 179, 8, 0.3); /* Yellow 500 / 30% */
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .gold-border-bottom {
+            border-bottom: 2px solid transparent;
+            border-image: linear-gradient(to right, transparent, #eab308, transparent) 1;
+        }
+
+        /* --- BUTTONS (EPIC STYLE) --- */
+        .btn-epic {
+            background: linear-gradient(180deg, #b45309 0%, #78350f 100%); /* Amber/Brown gradient */
+            border: 1px solid #fcd34d; /* Amber 300 */
+            color: #fef3c7;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3), 0 0 15px rgba(234, 179, 8, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-epic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5), 0 0 25px rgba(234, 179, 8, 0.6);
+            filter: brightness(1.2);
+        }
+        .btn-epic::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-25deg);
+            transition: 0.5s;
+        }
+        .btn-epic:hover::after {
+            left: 150%;
+            transition: 0.7s;
+        }
+
+        /* --- NAVIGATION TABS (MISSION LOG STYLE) --- */
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.6;
+        }
+        .nav-item:hover {
+            opacity: 1;
+            text-shadow: 0 0 10px #eab308;
+        }
+        .nav-item.active-mission {
+            opacity: 1;
+            color: #fcd34d; /* Amber 300 */
+            text-shadow: 0 0 15px #eab308;
+        }
+        .nav-item.active-mission::before {
+            content: '♦';
+            margin-right: 8px;
+            color: #ef4444; /* Red 500 */
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(74, 222, 128, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(74, 222, 128, 0.5); }
+        }
+        
+        /* Custom Scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* --- SVG STYLES (NEON/DARK) --- */
+        .cell-border { stroke: #22c55e; stroke-width: 2; fill: rgba(22, 163, 74, 0.1); filter: drop-shadow(0 0 5px #22c55e); }
+        .nucleus { fill: #facc15; filter: drop-shadow(0 0 8px #facc15); opacity: 0.8; }
+        .chromosome { stroke: #ef4444; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px #ef4444); }
+
+        /* --- VICTORY MODAL --- */
+        #victory-screen {
+            background: radial-gradient(circle, rgba(66, 15, 15, 0.9) 0%, rgba(0,0,0,1) 80%);
+        }
+
+        /* --- SIDEBAR TRANSITIONS --- */
+        .sidebar-closed {
+            transform: translateX(-100%);
+        }
+        .sidebar-open {
+            transform: translateX(0);
+        }
+        
+        /* Specific override for the quote to make it elegant */
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- BACKGROUND EMBERS -->
+    <div class="embers-container" id="embers"></div>
+
+    <!-- AUDIO CONTROL -->
+    <audio id="bg-audio" src="backgroudaudio.mp3" loop></audio>
+    <div class="fixed top-4 right-4 z-50">
+        <button onclick="toggleSound()" class="w-10 h-10 rounded-full border border-yellow-600 bg-slate-900 text-yellow-500 hover:bg-yellow-900 transition flex items-center justify-center">
+            <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. INTRO / HERO SECTION (CHIẾN TRƯỜNG)    -->
+    <!-- ========================================== -->
+    <div id="intro-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-transform duration-1000 ease-in-out">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1533134486753-c833f0ed4866?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
+        
+        <div class="relative z-10 text-center px-4">
+            <div class="mb-4 text-yellow-500 text-sm tracking-[0.5em] uppercase font-bold animate-pulse">The Knowledge Conquest</div>
+            <h1 class="text-5xl md:text-7xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-600 drop-shadow-lg">
+                SINH HỌC 9
+            </h1>
+            <h2 class="text-2xl md:text-4xl font-bold text-white mb-8 tracking-wider border-t border-b border-yellow-700 py-4 inline-block">
+                NGUYÊN PHÂN & GIẢM PHÂN
+            </h2>
+            
+            <p class="max-w-xl mx-auto text-gray-400 mb-10 text-lg md:text-xl quote-text leading-relaxed">
+                "Hỡi các chiến binh! Vương quốc Tế Bào đang cần người chỉ huy để tái thiết lại sự sống. Hãy nắm lấy gươm báu kiến thức!"
+                <br><span class="text-yellow-500 font-bold not-italic mt-2 block font-sans text-base uppercase tracking-widest">- Đại Tướng Lâm -</span>
+            </p>
+
+            <button onclick="enterBattle()" class="btn-epic px-12 py-5 rounded text-xl font-bold tracking-widest group">
+                <span class="mr-2">XUẤT TRẬN</span>
+                <i class="fa-solid fa-dragon group-hover:ml-2 transition-all"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN CAMPAIGN UI                        -->
+    <!-- ========================================== -->
+    <div id="campaign-ui" class="flex-grow flex h-screen overflow-hidden opacity-0 transition-opacity duration-1000 relative">
+        
+        <!-- SIDEBAR: CAMPAIGN MAP (Navigation) -->
+        <!-- Modified: Fixed position on mobile, relative on desktop. Added transition classes. -->
+        <aside id="sidebar-menu" class="absolute inset-y-0 left-0 z-40 w-80 bg-slate-900 border-r border-slate-800 flex flex-col shadow-2xl transition-transform duration-300 md:relative md:translate-x-0 sidebar-closed">
+            <div class="p-6 border-b border-yellow-900/30 bg-gradient-to-r from-slate-900 to-slate-800 flex justify-between items-center">
+                <div>
+                    <h3 class="text-yellow-500 font-bold text-lg epic-font"><i class="fa-solid fa-map-location-dot mr-2"></i>BẢN ĐỒ</h3>
+                    <div class="mt-3 bg-slate-700 h-2 rounded-full overflow-hidden border border-slate-600 w-32">
+                        <div id="campaign-progress" class="bg-gradient-to-r from-red-600 to-yellow-500 h-full w-0 transition-all duration-500 shadow-[0_0_10px_#eab308]"></div>
+                    </div>
+                </div>
+                <!-- Close Button (Mobile Only) -->
+                <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Mission List -->
+            <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+                
+                <div onclick="switchMission('mission-briefing')" class="nav-item active-mission p-4 rounded bg-slate-800/50 border border-slate-700 hover:border-yellow-600 flex items-center justify-between group" data-target="mission-briefing">
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider group-hover:text-yellow-400">Chỉ thị số 01</div>
+                        <div class="font-bold text-white group-hover:text-yellow-200">Mật Lệnh Chỉ Huy</div>
+                    </div>
+                    <i class="fa-solid fa-scroll text-gray-600 group-hover:text-yellow-500"></i>
+                </div>
+
+                <div class="h-8 flex items-center justify-center">
+                    <div class="h-full w-px bg-slate-700"></div>
+                </div>
+
+                <div onclick="switchMission('mission-1')" class="nav-item p-4 rounded bg-slate-800/50 border border-slate-700 hover:border-yellow-600 flex items-center justify-between group" data-target="mission-1">
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider group-hover:text-yellow-400">Nhiệm vụ I</div>
+                        <div class="font-bold text-white group-hover:text-yellow-200">Chiến Dịch Sao Chép</div>
+                        <div class="text-xs text-green-500 italic mt-1">(Nguyên Phân)</div>
+                    </div>
+                    <i class="fa-solid fa-shield-halved text-gray-600 group-hover:text-green-500"></i>
+                </div>
+
+                <div class="h-8 flex items-center justify-center">
+                    <div class="h-full w-px bg-slate-700"></div>
+                </div>
+
+                <div onclick="switchMission('mission-2')" class="nav-item p-4 rounded bg-slate-800/50 border border-slate-700 hover:border-yellow-600 flex items-center justify-between group" data-target="mission-2">
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider group-hover:text-yellow-400">Nhiệm vụ II</div>
+                        <div class="font-bold text-white group-hover:text-yellow-200">Mật Mã Chia Sẻ</div>
+                        <div class="text-xs text-yellow-500 italic mt-1">(Giảm Phân)</div>
+                    </div>
+                    <i class="fa-solid fa-dna text-gray-600 group-hover:text-yellow-500"></i>
+                </div>
+
+                 <div class="h-8 flex items-center justify-center">
+                    <div class="h-full w-px bg-slate-700"></div>
+                </div>
+
+                <div onclick="switchMission('mission-boss')" class="nav-item p-4 rounded bg-red-900/20 border border-red-900 hover:border-red-500 flex items-center justify-between group" data-target="mission-boss">
+                    <div>
+                        <div class="text-xs text-red-400 uppercase tracking-wider group-hover:text-red-300">TRẬN CUỐI</div>
+                        <div class="font-bold text-white group-hover:text-red-400">BOSS BATTLE</div>
+                    </div>
+                    <i class="fa-solid fa-skull text-red-800 group-hover:text-red-500 animate-pulse"></i>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Overlay for mobile when sidebar is open -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden glass-panel backdrop-blur-sm transition-opacity"></div>
+
+        <!-- MAIN VIEWPORT -->
+        <main class="flex-1 relative overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] w-full">
+            
+            <!-- HEADER BAR -->
+            <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-yellow-900/50 p-4 flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <!-- Hamburger Button -->
+                    <button onclick="toggleSidebar()" class="md:hidden text-yellow-500 hover:text-yellow-300 text-2xl focus:outline-none transition-transform active:scale-95">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-ping"></div>
+                        <span class="text-sm font-mono text-green-400 uppercase tracking-widest hidden sm:inline">System Online</span>
+                    </div>
+                </div>
+                
+                <div class="text-yellow-600 epic-font font-bold text-lg md:text-xl drop-shadow-[0_0_5px_rgba(234,179,8,0.5)] truncate ml-2">
+                    LỚP HỌC ĐẠI TƯỚNG LÂM
+                </div>
+            </header>
+
+            <div class="p-2 md:p-10 w-full max-w-6xl mx-auto pb-24">
+                
+                <!-- MISSION: BRIEFING -->
+                <div id="mission-briefing" class="mission-content animate-fade-in">
+                    <div class="glass-panel p-4 md:p-8 rounded-lg relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-2 h-full bg-yellow-600"></div>
+                        <h2 class="text-2xl md:text-3xl text-yellow-500 mb-4 md:mb-6 flex items-center epic-font">
+                            <i class="fa-solid fa-feather-pointed mr-3"></i> Mật Lệnh Từ Chỉ Huy
+                        </h2>
+                        
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="w-full text-base md:text-lg leading-relaxed text-gray-300 font-light">
+                                <p class="mb-4 first-letter:text-5xl first-letter:text-yellow-500 first-letter:epic-font first-letter:float-left first-letter:mr-3">
+                                    Chiến binh thân mến! Để bảo vệ sự vĩnh hằng của Vương quốc, chúng ta nắm giữ hai loại phép thuật tối thượng. 
+                                </p>
+                                <p class="mb-4">
+                                    Thứ nhất là <strong class="text-green-400">Nguyên Phân</strong> - Kỹ thuật nhân bản vô tính, giúp quân đội (tế bào) tăng quân số nhanh chóng, giữ nguyên sức mạnh (bộ gene).
+                                </p>
+                                <p>
+                                    Thứ hai là <strong class="text-yellow-400">Giảm Phân</strong> - Nghi thức hiến tế và chia sẻ, giúp tạo ra các giao tử mang mầm mống sự sống mới.
+                                </p>
+                                <div class="mt-6 p-4 bg-yellow-900/20 border border-yellow-700/50 rounded flex items-center gap-4">
+                                    <i class="fa-solid fa-circle-exclamation text-yellow-500 text-2xl"></i>
+                                    <span class="text-sm text-yellow-200">Nhiệm vụ của ngươi: Nắm vững hai kỹ thuật này và vượt qua bài kiểm tra sinh tử cuối cùng.</span>
+                                </div>
+                                <div class="mt-4 text-right">
+                                    <span class="epic-font font-bold text-yellow-600 text-lg">- Đại Tướng Lâm -</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 text-center">
+                             <button onclick="switchMission('mission-1')" class="btn-epic px-8 py-3 rounded text-sm font-bold uppercase tracking-widest">
+                                Nhận Nhiệm Vụ Đầu Tiên <i class="fa-solid fa-caret-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MISSION 1: MITOSIS -->
+                <div id="mission-1" class="mission-content hidden animate-fade-in">
+                    <div class="flex justify-between items-end mb-6 gold-border-bottom pb-2">
+                        <div>
+                            <div class="text-green-500 text-xs font-mono mb-1">MISSION 01</div>
+                            <h2 class="text-3xl md:text-4xl text-white epic-font">CHIẾN DỊCH SAO CHÉP</h2>
+                        </div>
+                        <div class="text-right hidden md:block">
+                            <div class="text-3xl epic-font text-green-500">Nguyên Phân</div>
+                            <div class="text-gray-500 text-sm">Clone Protocol Initiated</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                        <!-- Simulation Monitor -->
+                        <div class="glass-panel p-1 rounded border-green-900/50 shadow-[0_0_15px_rgba(34,197,94,0.2)]">
+                            <div class="bg-black/80 p-2 flex justify-between items-center text-xs font-mono text-green-500 border-b border-green-900">
+                                <span><i class="fa-solid fa-microscope mr-2"></i>SIMULATION_VIEW_V1.0</span>
+                                <span class="animate-pulse">● LIVE</span>
+                            </div>
+                            <div class="relative h-64 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 to-black flex items-center justify-center overflow-hidden">
+                                <!-- Grid lines -->
+                                <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.05)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+                                
+                                <svg viewBox="0 0 400 300" class="w-full h-full relative z-10">
+                                    <defs>
+                                        <filter id="neon-glow">
+                                            <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                                            <feMerge>
+                                                <feMergeNode in="coloredBlur"/>
+                                                <feMergeNode in="SourceGraphic"/>
+                                            </feMerge>
+                                        </filter>
+                                    </defs>
+                                    <style>
+                                        .mito-anim { animation: split 4s infinite ease-in-out; transform-origin: center; }
+                                        @keyframes split {
+                                            0% { transform: scale(1); opacity: 1; }
+                                            40% { transform: scaleX(1.3); }
+                                            50% { opacity: 0.8; }
+                                            100% { transform: scale(0.9); opacity: 0; }
+                                        }
+                                        .child-appear { animation: appear 4s infinite ease-in-out; }
+                                        @keyframes appear {
+                                            0%, 50% { opacity: 0; transform: scale(0.5); }
+                                            80% { opacity: 1; transform: scale(1) translateX(-40px); }
+                                            100% { opacity: 1; transform: scale(1) translateX(-40px); }
+                                        }
+                                        .child-appear-2 { animation: appear2 4s infinite ease-in-out; }
+                                        @keyframes appear2 {
+                                            0%, 50% { opacity: 0; transform: scale(0.5); }
+                                            80% { opacity: 1; transform: scale(1) translateX(40px); }
+                                            100% { opacity: 1; transform: scale(1) translateX(40px); }
+                                        }
+                                    </style>
+                                    
+                                    <!-- Parent -->
+                                    <g class="mito-anim">
+                                        <circle cx="200" cy="150" r="50" class="cell-border" />
+                                        <circle cx="200" cy="150" r="20" class="nucleus" />
+                                        <path d="M190,140 L210,160 M210,140 L190,160" class="chromosome" />
+                                    </g>
+                                    
+                                    <!-- Children -->
+                                    <g class="child-appear">
+                                        <circle cx="200" cy="150" r="40" class="cell-border" />
+                                        <text x="200" y="210" fill="#4ade80" font-size="10" text-anchor="middle" font-family="monospace">CLONE A (2n)</text>
+                                    </g>
+                                    <g class="child-appear-2">
+                                        <circle cx="200" cy="150" r="40" class="cell-border" />
+                                        <text x="200" y="210" fill="#4ade80" font-size="10" text-anchor="middle" font-family="monospace">CLONE B (2n)</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Tactical Data -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-900/80 p-4 md:p-6 rounded border-l-4 border-green-500">
+                                <h3 class="text-green-400 font-bold mb-2 uppercase">Mục tiêu chiến lược</h3>
+                                <p class="text-gray-300 text-sm">
+                                    Tạo ra bản sao hoàn hảo để gia tăng quân số (lớn lên) hoặc vá lỗ hổng phòng thủ (tái sinh mô).
+                                </p>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-800 p-3 md:p-4 rounded text-center border border-slate-700">
+                                    <div class="text-gray-500 text-xs uppercase">Đầu vào</div>
+                                    <div class="text-xl md:text-2xl font-bold text-white mt-1">1 Tế bào</div>
+                                    <div class="text-green-500 font-mono text-sm">(2n)</div>
+                                </div>
+                                <div class="bg-slate-800 p-3 md:p-4 rounded text-center border border-slate-700">
+                                    <div class="text-gray-500 text-xs uppercase">Đầu ra</div>
+                                    <div class="text-xl md:text-2xl font-bold text-white mt-1">2 Tế bào</div>
+                                    <div class="text-green-500 font-mono text-sm">(2n) - Y bản</div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-sm text-gray-400 italic border-t border-slate-800 pt-4">
+                                "Giống như photocopy tài liệu mật. Không được sai lệch dù chỉ một ký tự."
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-end">
+                         <button onclick="switchMission('mission-2')" class="btn-epic px-6 py-2 rounded text-xs font-bold uppercase tracking-widest">
+                            Tiếp tục hành quân <i class="fa-solid fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MISSION 2: MEIOSIS -->
+                <div id="mission-2" class="mission-content hidden animate-fade-in">
+                     <div class="flex justify-between items-end mb-6 gold-border-bottom pb-2">
+                        <div>
+                            <div class="text-yellow-500 text-xs font-mono mb-1">MISSION 02</div>
+                            <h2 class="text-3xl md:text-4xl text-white epic-font">MẬT MÃ CHIA SẺ</h2>
+                        </div>
+                        <div class="text-right hidden md:block">
+                            <div class="text-3xl epic-font text-yellow-500">Giảm Phân</div>
+                            <div class="text-gray-500 text-sm">Genetic Distribution</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-4 md:p-6 rounded border-yellow-900/30">
+                        <div class="flex flex-col md:flex-row gap-8 items-center">
+                            
+                            <!-- Visual Representation -->
+                            <div class="w-full md:w-1/2 flex justify-center">
+                                <div class="relative w-64 h-64">
+                                    <div class="absolute inset-0 border-2 border-dashed border-yellow-800 rounded-full animate-spin-slow"></div>
+                                    <svg viewBox="0 0 200 200" class="w-full h-full p-4">
+                                        <g transform="translate(100, 40)">
+                                            <circle r="30" class="nucleus" fill="#eab308" />
+                                            <text y="5" text-anchor="middle" font-size="10" fill="#000" font-weight="bold">2n</text>
+                                        </g>
+                                        <!-- Arrows -->
+                                        <path d="M100,75 L100,100" stroke="#666" stroke-width="2" />
+                                        <path d="M100,100 L60,130" stroke="#666" stroke-width="2" />
+                                        <path d="M100,100 L140,130" stroke="#666" stroke-width="2" />
+                                        
+                                        <!-- Level 1 split -->
+                                        <circle cx="60" cy="130" r="15" fill="#fef08a" opacity="0.5" />
+                                        <circle cx="140" cy="130" r="15" fill="#fef08a" opacity="0.5" />
+                                        
+                                        <!-- Level 2 split (Result) -->
+                                        <circle cx="40" cy="170" r="10" fill="#eab308" class="animate-pulse" />
+                                        <circle cx="80" cy="170" r="10" fill="#eab308" class="animate-pulse" />
+                                        <circle cx="120" cy="170" r="10" fill="#eab308" class="animate-pulse" />
+                                        <circle cx="160" cy="170" r="10" fill="#eab308" class="animate-pulse" />
+                                        
+                                        <text x="100" y="195" text-anchor="middle" fill="#eab308" font-size="10" letter-spacing="2">4 x (n)</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Intel Data -->
+                            <div class="w-full md:w-1/2 space-y-4">
+                                <h3 class="text-xl epic-font text-yellow-400">Giao thức phân rã</h3>
+                                <ul class="space-y-3 text-gray-300">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-angle-right text-yellow-600 mt-1"></i>
+                                        <span>Chia bộ gene làm đôi. Từ mẹ ($2n$) tạo ra 4 con ($n$).</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-angle-right text-yellow-600 mt-1"></i>
+                                        <span>Xảy ra 2 đợt tấn công (Giảm phân I & II).</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-angle-right text-yellow-600 mt-1"></i>
+                                        <span>Mục đích: Tạo Giao Tử để hợp nhất trong tương lai.</span>
+                                    </li>
+                                </ul>
+                                <div class="bg-yellow-900/20 p-3 rounded border border-yellow-800 text-sm text-yellow-200 mt-4">
+                                    <strong class="uppercase">Cảnh báo:</strong> Số lượng nhiễm sắc thể bị giảm một nửa. Đây là sự hy sinh cần thiết.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                         <button onclick="switchMission('mission-boss')" class="btn-epic px-8 py-3 rounded text-sm font-bold uppercase tracking-widest border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]">
+                            <span class="text-red-100">Tiến vào Vùng Nguy Hiểm</span> <i class="fa-solid fa-skull ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MISSION BOSS: TEST -->
+                <div id="mission-boss" class="mission-content hidden animate-fade-in">
+                    <div class="text-center mb-4">
+                        <h2 class="text-3xl epic-font text-red-500 tracking-widest animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]">BOSS BATTLE</h2>
+                    </div>
+
+                    <!-- Tactical Screen Wrapper for Iframe -->
+                    <div class="relative bg-slate-900 border-2 border-slate-700 rounded-lg shadow-2xl overflow-hidden h-[75vh]">
+                        <div class="relative z-1 w-full h-full bg-white">
+                             <iframe src="test.html" title="Bài kiểm tra sinh học" class="w-full h-full border-0">
+                                Trình duyệt của bạn không hỗ trợ iframe.
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. VICTORY MODAL                           -->
+    <!-- ========================================== -->
+    <div id="victory-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/90">
+        <div class="text-center relative">
+            <!-- Confetti Canvas -->
+            <canvas id="victory-canvas" class="absolute inset-0 w-full h-full pointer-events-none transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 min-w-[100vw] min-h-[100vh]"></canvas>
+            
+            <div class="relative z-10 animate-bounce-in">
+                <h1 class="text-8xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-800 drop-shadow-[0_0_25px_rgba(234,179,8,0.8)] epic-font mb-4">
+                    VICTORY
+                </h1>
+                <div class="w-64 h-1 bg-gradient-to-r from-transparent via-yellow-500 to-transparent mx-auto mb-6"></div>
+                <p class="text-2xl text-white font-serif italic mb-8 quote-text">"Vinh quang thuộc về kẻ chinh phục!"</p>
+                
+                <div class="flex gap-4 justify-center">
+                    <button onclick="location.reload()" class="border border-white/30 hover:bg-white/10 text-white px-6 py-2 rounded uppercase tracking-widest text-sm transition">
+                        Chơi lại
+                    </button>
+                    <button class="bg-yellow-600 hover:bg-yellow-500 text-black font-bold px-6 py-2 rounded uppercase tracking-widest text-sm shadow-[0_0_15px_#ca8a04] transition">
+                        Nhận Huân Chương
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 1. Particle System (Embers)
+        function createEmbers() {
+            const container = document.getElementById('embers');
+            const emberCount = 30;
+            
+            for(let i=0; i<emberCount; i++) {
+                const ember = document.createElement('div');
+                ember.classList.add('ember');
+                ember.style.left = Math.random() * 100 + 'vw';
+                ember.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                ember.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(ember);
+            }
+        }
+        createEmbers();
+
+        // 2. Navigation Logic
+        function enterBattle() {
+            document.getElementById('intro-screen').style.transform = 'translateY(-100%)';
+            const campaignUI = document.getElementById('campaign-ui');
+            campaignUI.classList.remove('opacity-0');
+            
+            // Auto-play music on interaction
+            const audio = document.getElementById('bg-audio');
+            if(soundOn) {
+                audio.play().catch(e => {
+                    console.log("Autoplay prevented. User must toggle manually.");
+                    soundOn = false;
+                    updateSoundIcon();
+                });
+            }
+
+            // Slight delay to ensure smooth transition
+            setTimeout(() => {
+                campaignUI.style.opacity = '1';
+            }, 500);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar-menu');
+            const overlay = document.getElementById('sidebar-overlay');
+            
+            // Check if sidebar has 'sidebar-closed' class (meaning it's hidden on mobile)
+            if (sidebar.classList.contains('sidebar-closed')) {
+                sidebar.classList.remove('sidebar-closed');
+                sidebar.classList.add('sidebar-open');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('sidebar-closed');
+                sidebar.classList.remove('sidebar-open');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function switchMission(missionId) {
+            // Update UI Content
+            document.querySelectorAll('.mission-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById(missionId);
+            target.classList.remove('hidden');
+
+            // Update Nav State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active-mission');
+                if(el.dataset.target === missionId) {
+                    el.classList.add('active-mission');
+                }
+            });
+
+            // Update Progress Bar (Simulated)
+            const progress = document.getElementById('campaign-progress');
+            if(missionId === 'mission-briefing') progress.style.width = '10%';
+            if(missionId === 'mission-1') progress.style.width = '40%';
+            if(missionId === 'mission-2') progress.style.width = '70%';
+            if(missionId === 'mission-boss') progress.style.width = '90%';
+
+            // Auto close sidebar on mobile after selection
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+
+        // 3. Victory Logic (Confetti)
+        function triggerVictory() {
+            const modal = document.getElementById('victory-modal');
+            modal.classList.remove('hidden');
+            
+            // Simple Confetti
+            const canvas = document.getElementById('victory-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const numberOfPieces = 100;
+            const colors = ['#fcd34d', '#ef4444', '#ffffff'];
+
+            function update() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speed;
+                    p.rotation += p.rotationSpeed;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-5, -5, 10, 10); // Square confetti
+                    ctx.restore();
+
+                    if(p.y > canvas.height) p.y = -10;
+                });
+                requestAnimationFrame(update);
+            }
+
+            for(let i=0; i<numberOfPieces; i++){
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    speed: Math.random() * 3 + 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 0.2,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+            update();
+        }
+
+        // 4. Sound Toggle
+        let soundOn = true;
+        function toggleSound() {
+            soundOn = !soundOn;
+            const audio = document.getElementById('bg-audio');
+            
+            if(soundOn) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+            updateSoundIcon();
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('sound-icon');
+            if(soundOn) {
+                icon.className = 'fa-solid fa-volume-high';
+                icon.parentElement.classList.add('text-yellow-500');
+                icon.parentElement.classList.remove('text-gray-500');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                icon.parentElement.classList.remove('text-yellow-500');
+                icon.parentElement.classList.add('text-gray-500');
+            }
+        }
+    </script>
+
+    <!-- Utility Animations styles embedded in JS for simplicity or extend Tailwind config -->
+    <style>
+        .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .animate-bounce-in { animation: bounceIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</body>
+</html>
